@@ -273,13 +273,145 @@ h_i(x)=0,\quad i=1,\dots,m,
 \qquad
 g_j(x)\le0,\quad j=1,\dots,r,
 \]
-the linearized cone uses active inequality gradients:
+write
+\[
+X=\{x:h_i(x)=0,\ i=1,\dots,m;\ g_j(x)\le0,\ j=1,\dots,r\},
+\qquad
+I(\hat x)=\{j:g_j(\hat x)=0\}.
+\]
+
+\begin{definition}[Tangent cone]
+The tangent cone to $X$ at $\hat x\in X$ is
+\[
+T_X(\hat x)=
+\left\{
+d:\exists\, t_k\downarrow0,\ d_k\to d
+\text{ with }\hat x+t_kd_k\in X
+\right\}.
+\]
+\end{definition}
+
+\begin{definition}[Linearized cone]
+The linearized cone at $\hat x$ is
 \[
 C(\hat x)=
-\{d:\grad h_i(\hat x)\T d=0,\ 
-\grad g_j(\hat x)\T d\le0\text{ for active }j\}.
+\{d:\grad h_i(\hat x)\T d=0,\ i=1,\dots,m;\ 
+\grad g_j(\hat x)\T d\le0,\ j\in I(\hat x)\}.
 \]
-In general $T_X(\hat x)$ can be smaller than this linearized cone. LICQ closes the gap by requiring the active constraint gradients to be linearly independent.
+\end{definition}
+
+\begin{proposition}
+If $h_i$ and $g_j$ are differentiable at $\hat x$, then
+\[
+T_X(\hat x)\subseteq C(\hat x).
+\]
+\end{proposition}
+
+\begin{proof}
+Take $d\in T_X(\hat x)$. Then for some $t_k\downarrow0$ and $d_k\to d$,
+\[
+x_k=\hat x+t_kd_k\in X.
+\]
+For equality constraints, $h_i(x_k)=h_i(\hat x)=0$. Hence
+\[
+0
+=
+\frac{h_i(\hat x+t_kd_k)-h_i(\hat x)}{t_k}
+\to
+\grad h_i(\hat x)\T d,
+\]
+so $\grad h_i(\hat x)\T d=0$.
+
+For an active inequality $j\in I(\hat x)$, $g_j(\hat x)=0$ and $g_j(x_k)\le0$. Therefore
+\[
+0\ge
+\frac{g_j(\hat x+t_kd_k)-g_j(\hat x)}{t_k}
+\to
+\grad g_j(\hat x)\T d.
+\]
+Thus $\grad g_j(\hat x)\T d\le0$ for every active $j$, so $d\in C(\hat x)$.
+\end{proof}
+
+\begin{definition}[LICQ]
+The linear independence constraint qualification holds at $\hat x$ if the active constraint gradients
+\[
+\{\grad h_i(\hat x)\}_{i=1}^m
+\cup
+\{\grad g_j(\hat x)\}_{j\in I(\hat x)}
+\]
+are linearly independent.
+\end{definition}
+
+\begin{theorem}[LICQ gives exact linearization]
+Assume LICQ holds at $\hat x$, and the constraint functions are differentiable with locally Lipschitz continuous gradients near $\hat x$. Then
+\[
+T_X(\hat x)=C(\hat x).
+\]
+\end{theorem}
+
+\begin{proof}
+The inclusion $T_X(\hat x)\subseteq C(\hat x)$ was proved above. It remains to prove
+$C(\hat x)\subseteq T_X(\hat x)$.
+
+Take $d\in C(\hat x)$. By LICQ, the matrix with rows
+\[
+\grad h_i(\hat x)\T,\quad i=1,\dots,m,
+\qquad
+\grad g_j(\hat x)\T,\quad j\in I(\hat x),
+\]
+has full row rank. Hence there exists $p$ solving
+\[
+\grad h_i(\hat x)\T p=0,\quad i=1,\dots,m,
+\qquad
+\grad g_j(\hat x)\T p=-1,\quad j\in I(\hat x).
+\]
+For any $\eps>0$, define $d_\eps=d+\eps p$. Then
+\[
+\grad h_i(\hat x)\T d_\eps=0,
+\qquad
+\grad g_j(\hat x)\T d_\eps<0
+\quad \forall j\in I(\hat x).
+\]
+
+The Lipschitz-gradient assumption gives second-order Taylor remainders:
+\[
+h_i(\hat x+t d_\eps)=O(t^2),
+\]
+and for active inequalities,
+\[
+g_j(\hat x+t d_\eps)
+=
+t\grad g_j(\hat x)\T d_\eps+O(t^2)<0
+\]
+for all sufficiently small $t>0$.
+
+The equality equations may be violated by $O(t^2)$. Since
+\[
+\{\grad h_i(\hat x)\}_{i=1}^m
+\]
+are linearly independent, the implicit-function theorem gives a correction $r(t)=O(t^2)$ such that
+\[
+h_i(\hat x+t d_\eps+r(t))=0,\qquad i=1,\dots,m.
+\]
+This correction does not destroy the active inequalities, because their slack is order $t$ while
+the correction changes each $g_j$ by only $O(t^2)$. Inactive inequalities remain strict by
+continuity. Therefore, for all sufficiently small $t>0$,
+\[
+x(t)=\hat x+t d_\eps+r(t)\in X.
+\]
+Moreover,
+\[
+\frac{x(t)-\hat x}{t}
+=
+d_\eps+\frac{r(t)}{t}
+\to d_\eps.
+\]
+Thus $d_\eps\in T_X(\hat x)$. Letting $\eps\downarrow0$ and using that $T_X(\hat x)$ is closed gives
+$d\in T_X(\hat x)$. Hence $C(\hat x)\subseteq T_X(\hat x)$.
+\end{proof}
+
+In general $T_X(\hat x)$ can be smaller than this linearized cone. LICQ is the standard condition
+that closes the gap and makes the computable first-order cone exact.
 
 \begin{theorem}[KKT condition]
 If $x^*$ is optimal and a regularity condition such as LICQ holds, then there exist $\lambda\in\R^m$ and $\mu\in\R^r_+$ such that
