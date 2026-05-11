@@ -393,9 +393,37 @@ are linearly independent, the implicit-function theorem gives a correction $r(t)
 \[
 h_i(\hat x+t d_\eps+r(t))=0,\qquad i=1,\dots,m.
 \]
-This correction does not destroy the active inequalities, because their slack is order $t$ while
-the correction changes each $g_j$ by only $O(t^2)$. Inactive inequalities remain strict by
-continuity. Therefore, for all sufficiently small $t>0$,
+Now check the inequalities after this correction. For each active $j\in I(\hat x)$, define
+\[
+\alpha_j=-\grad g_j(\hat x)\T d_\eps>0.
+\]
+Before the equality correction,
+\[
+g_j(\hat x+t d_\eps)
+=
+-\alpha_j t+O(t^2)
+\le -\frac{\alpha_j}{2}t
+\]
+for all sufficiently small $t>0$. Since $r(t)=O(t^2)$ and $g_j$ is locally Lipschitz near
+$\hat x$,
+\[
+\left|g_j(\hat x+t d_\eps+r(t))-g_j(\hat x+t d_\eps)\right|
+\le L_j\|r(t)\|
+=O(t^2).
+\]
+Hence
+\[
+g_j(\hat x+t d_\eps+r(t))
+\le
+-\frac{\alpha_j}{2}t+O(t^2)<0
+\]
+for all sufficiently small $t>0$. Thus every active inequality remains feasible.
+
+For inactive inequalities $j\notin I(\hat x)$, $g_j(\hat x)<0$, so by continuity
+\[
+g_j(\hat x+t d_\eps+r(t))<0
+\]
+for sufficiently small $t>0$. Therefore, for all sufficiently small $t>0$,
 \[
 x(t)=\hat x+t d_\eps+r(t)\in X.
 \]
