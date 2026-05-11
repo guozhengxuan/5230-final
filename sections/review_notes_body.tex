@@ -1,0 +1,1415 @@
+\section{How to use this packet}
+
+This packet is organized in the same style as the midterm review notes: first a source map, then a logic chain, then topic sections that explain theorems, formulas, and algorithm patterns. The source decks are:
+\begin{itemize}
+  \item \codepath{OPT6.pdf}: integer programming basics, LP relaxation, cutting planes, branch-and-bound;
+  \item \codepath{OPT7.pdf}: nonlinear optimality, KKT, Lagrangian duality, projection, augmented Lagrangian;
+  \item \codepath{OPT8.pdf}: gradient, subgradient, Newton, modified Newton, trust region, nonlinear least squares;
+  \item \codepath{OPT9.pdf}: primal-dual interior point methods for LP;
+  \item \codepath{OPT10.pdf}: conditional gradient, proximal point, projected gradient, ISTA, mirror descent;
+  \item \codepath{OPT11.pdf}: Nesterov acceleration, FISTA, method of multipliers, ADMM.
+\end{itemize}
+
+\codepath{OPT6.pdf} is now included, but only at the basic-concept level requested by the updated range.
+
+The goal is not to rewrite every formula from the slides. The goal is to make the full path visible:
+\[
+\text{IP modeling basics}
+\longrightarrow
+\text{optimality certificate}
+\longrightarrow
+\text{KKT / duality structure}
+\longrightarrow
+\text{algorithmic step}
+\longrightarrow
+\text{convergence guarantee}.
+\]
+
+\section{Final exam emphasis}
+
+The updated review priority is:
+\begin{itemize}
+  \item \textbf{Very high priority:} KKT conditions, Lagrangian construction, gradient-type methods from \deck{OPT10}--\deck{OPT11}, and especially FISTA proof.
+  \item \textbf{High priority:} subgradient-method convergence proof steps, Lipschitz-gradient proof templates, Nesterov acceleration, method of multipliers, and ADMM.
+  \item \textbf{Medium priority:} central path definition/properties and the interior point algorithm. Know what they are and how the algorithm is formed; proof details are not the focus.
+  \item \textbf{Basic priority:} integer programming concepts and methods: modeling, LP relaxation, cutting planes, branch-and-bound.
+  \item \textbf{Low priority:} detailed Newton derivations. Know enough for true/false or concept checks.
+\end{itemize}
+
+The proof style that repeats is:
+\[
+\boxed{
+\text{optimality condition}
++
+\text{convexity or smoothness inequality}
++
+\text{distance identity}
+\Longrightarrow
+\text{telescoping sum}
+\Longrightarrow
+\text{rate}.
+}
+\]
+For acceleration, the distance identity is wrapped inside an energy/potential with $t_k^2(f(x_k)-f^*)$. For multiplier methods and ADMM, the telescoping quantity is usually a squared dual-distance term such as $\|\lambda-\lambda_k\|^2$, plus sometimes a primal residual term.
+
+\examtag{If the exam asks for a convergence proof, expect this reusable pattern rather than a totally new trick. For this range, the proof routines to know best are subgradient convergence, Lipschitz-gradient/proximal convergence, acceleration/FISTA, and ADMM-style telescoping.}
+
+\section{Source map}
+
+\small
+\begin{longtable}{@{}L{0.16\textwidth}L{0.28\textwidth}L{0.19\textwidth}L{0.29\textwidth}@{}}
+\toprule
+Block & What to study & Main source slides & What it is testing \\
+\midrule
+\endhead
+Integer programming basics & IP/MIP/BIP definitions, knapsack/TSP modeling, LP relaxation, valid cuts, branch-and-bound & \deck{OPT6}, slides 4--26 & Can you recognize basic IP formulations and explain relaxation/cutting/B\&B at a high level? \\
+Unconstrained optimality & Taylor expansion, first- and second-order conditions, convex first-order optimality & \deck{OPT7}, slides 4--5 & Can you tell when stationarity is necessary, sufficient, or only local? \\
+Constrained optimality & Tangent cones, dual cones, variational inequality, LICQ & \deck{OPT7}, slides 6--11 & Can you move from feasible directions to computable KKT equations? \\
+KKT and Lagrangian & First-/second-order, local/global optimality, KKT theorem, Lagrangian function, important projection example & \deck{OPT7}, slides 4--17 & Can you write KKT/Lagrangian correctly and prove simple properties from optimality conditions? \\
+Projection and augmented Lagrangian & Orthant projection, affine projection, convex projection, augmented dual smoothness & \deck{OPT7}, slides 17--24 & Can you use optimality conditions to derive algorithmic building blocks? \\
+Subgradient and gradient methods & Subgradient iteration, key convergence proof steps, smoothness, strong convexity, Armijo & \deck{OPT8}, slides 4--20 & Can you reproduce the core descent/telescoping steps? \\
+Newton methods & Newton equation and safeguards, mostly conceptual & \deck{OPT8}, slides 22--39 & Can you judge whether a Newton claim is true or false? \\
+Central path and IPM & Central path definition/properties, scaled Newton system, path-following algorithm & \deck{OPT9}, slides 2--27 & Can you explain what the central path is and form the algorithm? Proofs are not central. \\
+Gradient-type methods & Conditional gradient, proximal point, projected gradient, ISTA, mirror descent & \deck{OPT10}, slides 2--24 & Can you state algorithms/theorems and prove the Lipschitz-style convergence bounds? \\
+Acceleration and FISTA & Nesterov acceleration, FISTA, potential-style proof & \deck{OPT11}, slides 2--9 & Can you form FISTA and reproduce its $O(1/k^2)$ proof? \\
+Multiplier methods & Method of multipliers, ADMM, ergodic averages, feasibility residuals, $O(1/k)$ bounds & \deck{OPT11}, slides 10--21 & Can you form the algorithms and prove the objective-plus-residual estimate by telescoping dual distances? \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{The logic chain you should remember}
+
+The final material is not a pile of unrelated decks. It is one chain:
+\[
+\begin{aligned}
+\text{integer modeling / LP relaxation}
+&\longrightarrow \text{cutting planes and branch-and-bound basics}\\
+\text{Taylor expansion}
+&\longrightarrow \text{unconstrained stationarity} \\
+&\longrightarrow \text{feasible-direction optimality} \\
+&\longrightarrow \text{constraint qualification and KKT} \\
+&\longrightarrow \text{duality and complementarity} \\
+&\longrightarrow \text{gradient/Newton algorithms} \\
+&\longrightarrow \text{interior point methods for KKT systems} \\
+&\longrightarrow \text{proximal and mirror methods for structured convex models}\\
+&\longrightarrow \text{acceleration and multiplier splitting methods}.
+\end{aligned}
+\]
+
+More explicitly:
+\begin{enumerate}
+  \item Integer programming adds integrality restrictions to LP; LP relaxation gives bounds, and exact methods improve or branch on those bounds.
+  \item The unconstrained condition $\grad f(x^*)=0$ comes from Taylor expansion.
+  \item With constraints, $\grad f(x^*)$ need not be zero; it only needs to be nonnegative against every feasible direction.
+  \item LICQ and related regularity assumptions let us replace the true tangent cone by a linearized cone.
+  \item KKT is the algebraic form of constrained first-order optimality and is a top-priority topic.
+  \item Duality studies the multipliers from KKT as optimization variables in their own right.
+  \item Algorithms are ways of satisfying KKT: gradient methods reduce first-order residuals; Newton methods solve linearized equations; IPM solves perturbed primal-dual KKT systems.
+  \item Proximal, projected, conditional-gradient, and mirror methods adapt first-order ideas to the geometry and nonsmooth structure of convex models.
+  \item Acceleration modifies the point being linearized and proves a stronger potential inequality.
+  \item Multiplier methods and ADMM attack linearly constrained structure through augmented Lagrangians, dual updates, and ergodic residual bounds.
+\end{enumerate}
+
+\section{Integer programming basics}
+
+\subsection{Definitions and modeling}
+
+An integer program is an LP plus integrality restrictions on some or all variables. The main types are:
+\begin{itemize}
+  \item \textbf{Pure IP:} all decision variables are integer.
+  \item \textbf{MIP:} some variables are integer and some are continuous.
+  \item \textbf{Binary IP:} variables satisfy $x_j\in\{0,1\}$.
+\end{itemize}
+
+\sourceref{\deck{OPT6}, slides 4--11.}
+
+Basic modeling patterns:
+\begin{itemize}
+  \item \textbf{Knapsack:} binary variable $x_i$ selects item $i$; capacity is $\sum_i a_i x_i\le b$; objective is usually $\max \sum_i c_i x_i$.
+  \item \textbf{TSP:} binary variable $x_{ij}$ selects arc $(i,j)$; degree constraints force one entering and one leaving arc; subtour-elimination constraints are needed to prevent disconnected cycles.
+  \item \textbf{Logical constraints:} binary variables encode implications, either-or decisions, and ``$k$ out of $n$'' constraints.
+\end{itemize}
+
+\examtag{Updated range says integer programming is basic. Know the definitions, what LP relaxation means, and the high-level ideas of cutting planes and branch-and-bound. Do not spend disproportionate time on detailed Gomory algebra.}
+
+\subsection{LP relaxation and bounds}
+
+Relaxation means removing some restrictions. For IP, the usual relaxation replaces integer constraints by continuous bounds. For a minimization IP:
+\begin{itemize}
+  \item the LP relaxation value is a lower bound on the IP optimum;
+  \item if the LP relaxation is infeasible, then the IP is infeasible;
+  \item if the LP relaxation optimum is integer, then it is also an IP optimum;
+  \item the ideal LP would optimize over the convex hull of all feasible integer points, but that description is usually hard.
+\end{itemize}
+
+A totally unimodular matrix with integer right-hand side gives integer basic feasible solutions, so the LP relaxation can already solve the IP.
+
+\sourceref{\deck{OPT6}, slides 13--15.}
+
+\subsection{Cutting planes and branch-and-bound}
+
+Cutting planes improve the relaxation by adding valid inequalities:
+\[
+\text{valid cut}=\text{constraint that removes the current fractional LP solution but no feasible integer solution.}
+\]
+The general loop is:
+\begin{enumerate}
+  \item solve the LP relaxation;
+  \item if the solution is integral, stop;
+  \item otherwise add a valid inequality cutting off the fractional solution and repeat.
+\end{enumerate}
+
+Branch-and-bound uses relaxation plus search. For minimization, each active subproblem gets a lower bound from its relaxation. A node can be deleted if it is infeasible or if its lower bound is no better than the current best integer upper bound.
+
+\sourceref{\deck{OPT6}, slides 17--26.}
+
+\subsection{Slide-level map for \deck{OPT6}}
+
+\small
+\begin{longtable}{@{}L{0.15\textwidth}L{0.78\textwidth}@{}}
+\toprule
+Slide & Key point \\
+\midrule
+\endhead
+\slide{OPT6}{1--4} & IP definition and types: pure IP, MIP, binary IP. \\
+\slide{OPT6}{5--10} & Modeling examples: knapsack, TSP, subtour-elimination, lazy constraints. \\
+\slide{OPT6}{11} & IP can express logical and combinatorial constraints. \\
+\slide{OPT6}{12--15} & LP relaxation, convex-hull view, relaxation bounds, total unimodularity. \\
+\slide{OPT6}{16--21} & Cutting planes and valid inequalities; Gomory is an example, but only basic idea is needed. \\
+\slide{OPT6}{22--26} & Branch-and-bound: partition feasible region, solve relaxations, prune by infeasibility or bound. \\
+\slide{OPT6}{27} & Closing slide. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Optimality conditions and duality}
+
+\subsection{Unconstrained problems}
+
+For
+\[
+\min_{x\in\R^n} f(x),
+\]
+Taylor expansion around $x^*$ gives the basic local test:
+\[
+f(x^*+\Delta x)
+=
+f(x^*)+\grad f(x^*)\T \Delta x
++\frac12 \Delta x\T \grad^2 f(x^*)\Delta x+\cdots.
+\]
+
+\begin{itemize}
+  \item If $x^*$ is a local minimizer and $f$ is differentiable, then $\grad f(x^*)=0$.
+  \item If $f$ is twice differentiable, local minimality also implies $\grad^2 f(x^*)\succeq0$.
+  \item If $\grad f(x^*)=0$ and $\grad^2 f(x^*)\succ0$, then $x^*$ is a strict local minimizer.
+  \item If $f$ is convex, then $0\in\partial f(x^*)$ is necessary and sufficient for global optimality.
+\end{itemize}
+
+\sourceref{\deck{OPT7}, slides 4--5.}
+
+\examtag{Do not confuse local second-order tests with convex global optimality. Convexity is the condition that turns first-order stationarity into a global certificate.}
+
+\subsection{KKT priority checklist}
+
+For the updated final range, KKT is a star topic. You should be able to do four things quickly:
+\begin{enumerate}
+  \item classify optimality conditions as first-order vs second-order and local vs global;
+  \item write the Lagrangian correctly with equality multipliers free and inequality multipliers nonnegative;
+  \item write stationarity, primal feasibility, dual feasibility, and complementary slackness;
+  \item prove simple properties by starting from the optimality condition and using convexity, monotonicity, or projection geometry.
+\end{enumerate}
+
+For
+\[
+\min f(x)\quad\text{s.t. }h_i(x)=0,\quad g_j(x)\le0,
+\]
+use
+\[
+L(x;\lambda,\mu)
+=
+f(x)+\sum_i\lambda_i h_i(x)+\sum_j\mu_j g_j(x),
+\qquad
+\mu_j\ge0.
+\]
+The KKT system is:
+\[
+\grad_x L(x^*;\lambda,\mu)=0,\qquad
+h_i(x^*)=0,\qquad
+g_j(x^*)\le0,\qquad
+\mu_j\ge0,\qquad
+\mu_jg_j(x^*)=0.
+\]
+
+\examtag{Slide \slide{OPT7}{17} is an important example: projecting onto $\R^n_+$ gives $x=[v]_+$ and multipliers $\mu=-[v]_-$ by KKT. It is a compact model for stationarity, multiplier signs, and complementary slackness.}
+
+\subsection{Constrained problems}
+
+For
+\[
+\min f(x)\quad\text{s.t. }x\in X,
+\]
+the right condition is no feasible descent direction:
+\[
+\grad f(x^*)\T d\ge0
+\qquad \forall d\in T_X(x^*).
+\]
+Equivalently,
+\[
+\grad f(x^*)\in T_X(x^*)^*.
+\]
+When $X$ is convex, this can be written as the variational inequality
+\[
+\grad f(x^*)\T(y-x^*)\ge0
+\qquad \forall y\in X.
+\]
+
+\sourceref{\deck{OPT7}, slides 6--8.}
+
+\subsection{From tangent cone to KKT}
+
+For smooth constraints
+\[
+h_i(x)=0,\quad i=1,\dots,m,
+\qquad
+g_j(x)\le0,\quad j=1,\dots,r,
+\]
+the linearized cone uses active inequality gradients:
+\[
+C(\hat x)=
+\{d:\grad h_i(\hat x)\T d=0,\ 
+\grad g_j(\hat x)\T d\le0\text{ for active }j\}.
+\]
+In general $T_X(\hat x)$ can be smaller than this linearized cone. LICQ closes the gap by requiring the active constraint gradients to be linearly independent.
+
+\begin{theorem}[KKT condition]
+If $x^*$ is optimal and a regularity condition such as LICQ holds, then there exist $\lambda\in\R^m$ and $\mu\in\R^r_+$ such that
+\[
+\grad f(x^*)
++\sum_{i=1}^m \lambda_i\grad h_i(x^*)
++\sum_{j=1}^r \mu_j\grad g_j(x^*)=0,
+\]
+\[
+h_i(x^*)=0,\qquad g_j(x^*)\le0,\qquad
+\mu_j\ge0,\qquad \mu_jg_j(x^*)=0.
+\]
+\end{theorem}
+
+\sourceref{\deck{OPT7}, slides 9--12.}
+
+\pattern{A common exam move is: identify active constraints, write stationarity, impose multiplier signs, then use complementary slackness to solve for candidates.}
+
+\subsection{How to prove KKT-related properties}
+
+Most short KKT/property proofs in this range follow one of these templates:
+\begin{itemize}
+  \item \textbf{Projection property:} write the first-order condition for $\min_{x\in X}\frac12\|x-v\|^2$:
+  \[
+  (x^*-v)\T(x-x^*)\ge0\qquad \forall x\in X.
+  \]
+  This proves projection optimality and uniqueness because the objective is strongly convex.
+  \item \textbf{Convex optimality:} combine the variational inequality $\grad f(x^*)\T(x-x^*)\ge0$ with convexity:
+  \[
+  f(x)\ge f(x^*)+\grad f(x^*)\T(x-x^*)\ge f(x^*).
+  \]
+  \item \textbf{Multiplier/complementarity property:} use $\mu_j\ge0$, $g_j(x^*)\le0$, and $\mu_jg_j(x^*)=0$ to split constraints into active/inactive cases.
+  \item \textbf{Augmented dual smoothness:} write optimality for two minimizers, add inequalities, and use convex gradient monotonicity to show residual uniqueness or Lipschitz behavior.
+\end{itemize}
+
+\subsection{Lagrangian duality}
+
+The Lagrangian is
+\[
+L(x;\lambda,\mu)
+=
+f(x)+\sum_i\lambda_i h_i(x)+\sum_j\mu_j g_j(x),
+\qquad \mu\ge0.
+\]
+The dual function and dual problem are
+\[
+d(\lambda,\mu)=\inf_x L(x;\lambda,\mu),
+\qquad
+\max_{\lambda\in\R^m,\ \mu\in\R^r_+} d(\lambda,\mu).
+\]
+
+For conic optimization
+\[
+\min c\T x\quad\text{s.t. }Ax=b,\ x\in K,
+\]
+the dual is
+\[
+\max b\T y\quad\text{s.t. }A\T y+s=c,\ s\in K^*.
+\]
+The primal-dual optimality balance is
+\[
+Ax=b,\quad x\in K,\quad A\T y+s=c,\quad s\in K^*,\quad \ip{x}{s}=0.
+\]
+
+\sourceref{\deck{OPT7}, slides 14--16.}
+
+\examtag{For convex problems, KKT plus feasibility and complementarity is the certificate. For LP/conic problems, it is exactly the primal-dual balance above.}
+
+\subsection{Projection and augmented Lagrangian}
+
+Projection is the first algorithmic consequence of the optimality conditions.
+
+\begin{itemize}
+  \item Nonnegative orthant:
+  \[
+  \min_{x\ge0}\frac12\|x-v\|^2
+  \quad\Rightarrow\quad
+  x=[v]_+.
+  \]
+  \item Affine space:
+  \[
+  \proj_{\{Ax=b\}}(v)
+  =
+  v+A\T(AA\T)^{-1}(b-Av).
+  \]
+  \item General closed convex set:
+  \[
+  x^*=\proj_X(v)
+  \quad\Longleftrightarrow\quad
+  (x^*-v)\T(x-x^*)\ge0\ \ \forall x\in X.
+  \]
+\end{itemize}
+
+\sourceref{\deck{OPT7}, slides 17--20.}
+
+For equality constraints $Ax=b$, $x\in X$, the augmented Lagrangian is
+\[
+L_\gamma(x;\lambda)
+=
+f(x)+\lambda\T(Ax-b)+\frac{\gamma}{2}\|Ax-b\|^2.
+\]
+The augmented dual
+\[
+d_\gamma(\lambda)=\min_{x\in X} L_\gamma(x;\lambda)
+\]
+is concave and differentiable, with
+\[
+\grad d_\gamma(\lambda)=Ax_\lambda-b,
+\qquad
+\|\grad d_\gamma(\lambda')-\grad d_\gamma(\lambda'')\|
+\le
+\frac1\gamma\|\lambda'-\lambda''\|.
+\]
+
+\sourceref{\deck{OPT7}, slides 21--24.}
+
+\subsection{Slide-level map for \deck{OPT7}}
+
+\small
+\begin{longtable}{@{}L{0.15\textwidth}L{0.78\textwidth}@{}}
+\toprule
+Slide & Key point \\
+\midrule
+\endhead
+\slide{OPT7}{1} & Nonlinear optimization begins: the course leaves linear objective/linear constraint geometry. \\
+\slide{OPT7}{2} & Outline: KKT first, Lagrangian dual second. Multipliers connect the two parts. \\
+\slide{OPT7}{3} & Part I starts: optimality conditions are the certification layer. \\
+\slide{OPT7}{4} & Taylor expansion is the source of unconstrained first-order and second-order tests. \\
+\slide{OPT7}{5} & Local conditions: $\grad f=0$, Hessian semidefinite/positive definite; convexity gives global first-order optimality. \\
+\slide{OPT7}{6} & Constraints require tangent cones: feasible directions replace arbitrary perturbations. \\
+\slide{OPT7}{7} & First-order constrained optimality is $\grad f(x^*)\in T_X(x^*)^*$. \\
+\slide{OPT7}{8} & For convex $X$, the tangent condition becomes the variational inequality over all $y\in X$. \\
+\slide{OPT7}{9} & Active constraints determine the linearized cone for polyhedral/smooth constraints. \\
+\slide{OPT7}{10} & Linearized and true tangent cones need not match; LICQ is introduced. \\
+\slide{OPT7}{11} & LICQ plus smoothness gives $T_X(\hat x)=C(\hat x)$, enabling KKT. \\
+\slide{OPT7}{12} & KKT theorem: stationarity, primal feasibility, multiplier signs, complementary slackness. \\
+\slide{OPT7}{13} & Part II starts: study the multipliers themselves. \\
+\slide{OPT7}{14} & Lagrangian dual: minimize $L$ over $x$, maximize the resulting lower bound over multipliers. \\
+\slide{OPT7}{15} & Conic duality unifies LP and cone programs through $K^*$. \\
+\slide{OPT7}{16} & Weak/strong duality and primal-dual complementarity form the optimality balance. \\
+\slide{OPT7}{17} & Orthant projection gives $x=[v]_+$ and displays complementary slackness componentwise. \\
+\slide{OPT7}{18} & The same projection is certified by tangent-cone first-order optimality. \\
+\slide{OPT7}{19} & Affine projection gives a closed form using $A\T(AA\T)^{-1}$. \\
+\slide{OPT7}{20} & General projection onto $X$ is characterized by a variational inequality. \\
+\slide{OPT7}{21} & Augmented Lagrangian adds a quadratic feasibility penalty to the Lagrangian. \\
+\slide{OPT7}{22} & The augmented dual is concave; feasibility residuals act as subgradients. \\
+\slide{OPT7}{23} & Residual uniqueness gives differentiability: $\grad d_\gamma(\lambda)=Ax_\lambda-b$. \\
+\slide{OPT7}{24} & The augmented dual gradient is $1/\gamma$-Lipschitz. \\
+\slide{OPT7}{25} & Closing slide. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Gradient and Newton methods}
+
+\subsection{Convergence language}
+
+An algorithm produces iterates $x_0,x_1,\dots$. Typical errors are
+\[
+e_k=\|x_k-x^*\|,
+\qquad
+e_k=f(x_k)-f(x^*).
+\]
+Rates:
+\begin{itemize}
+  \item R-linear: $e_k\le Ca^k$ for some $a\in(0,1)$;
+  \item Q-linear: $e_{k+1}/e_k\le a$;
+  \item sublinear: $e_k\le C/k^p$.
+\end{itemize}
+
+\sourceref{\deck{OPT8}, slide 4.}
+
+\subsection{Gradient and subgradient methods}
+
+The basic first-order method is
+\[
+x_{k+1}=x_k-t_k d_k,
+\qquad d_k\in\partial f(x_k).
+\]
+
+For the updated range, the subgradient method is mainly about the convergence proof steps. For a convex function and any $x^*$,
+\[
+f(x_k)-f(x^*)\le d_k\T(x_k-x^*)
+\]
+by the subgradient inequality. Expanding the squared distance gives
+\[
+\|x_{k+1}-x^*\|^2
+=
+\|x_k-x^*\|^2-2t_k d_k\T(x_k-x^*)+t_k^2\|d_k\|^2.
+\]
+Combining them:
+\[
+2t_k(f(x_k)-f(x^*))
+\le
+\|x_k-x^*\|^2-\|x_{k+1}-x^*\|^2+t_k^2\|d_k\|^2.
+\]
+Then sum over $k$. The distance terms telescope, and a bounded-subgradient assumption $\|d_k\|\le G$ gives the usual average/best-iterate convergence bound.
+
+\examtag{Subgradient convergence proof: subgradient inequality, squared-distance expansion, combine, telescope. This is the key sequence to memorize.}
+
+For smooth strongly convex $f$ with
+\[
+mI\preceq \grad^2 f(x)\preceq MI,
+\]
+gradient descent with exact line search or a valid fixed/sufficient step satisfies a linear reduction:
+\[
+f(x_{k+1})-f(x^*)
+\le
+\left(1-\frac{m}{M}\right)(f(x_k)-f(x^*)).
+\]
+
+The proof template uses:
+\[
+f(y)\le f(x)+\grad f(x)\T(y-x)+\frac{M}{2}\|y-x\|^2,
+\]
+and
+\[
+f(x)-f(x^*)\le \frac{1}{2m}\|\grad f(x)\|^2.
+\]
+
+\sourceref{\deck{OPT8}, slides 5--10.}
+
+When strong convexity is absent, the same descent logic gives sublinear behavior:
+\[
+f(x_k)-f(x^*)=O(1/k).
+\]
+For nonsmooth Lipschitz convex problems, the usual first-order scale is $O(1/\sqrt{k})$. The worst-case lower-bound details are low priority for this exam; know the order and move on.
+
+\sourceref{\deck{OPT8}, slides 6 and 16--17.}
+
+\subsection{The Lipschitz-gradient proof template}
+
+The proof pattern for many algorithms in \deck{OPT8}, \deck{OPT10}, and \deck{OPT11} is the same. If $\grad f$ is $L$-Lipschitz, then
+\[
+f(y)\le f(x)+\grad f(x)\T(y-x)+\frac{L}{2}\|y-x\|^2.
+\]
+This inequality says the quadratic model majorizes $f$. Then:
+\begin{enumerate}
+  \item choose $y$ as the algorithmic next iterate;
+  \item use the subproblem optimality condition to replace the gradient inner product by a distance difference;
+  \item sum the resulting inequalities so the distance terms telescope.
+\end{enumerate}
+
+For projected/proximal gradient, the result is usually
+\[
+f(x_k)-f(x^*)\le O(1/k).
+\]
+For Nesterov/FISTA, the same ingredients are put into a sharper weighted potential, giving
+\[
+f(x_k)-f(x^*)\le O(1/k^2).
+\]
+
+\examtag{This Lipschitz-majorization inequality is one of the highest-value formulas in the final range. It is the front door to gradient, proximal-gradient, ISTA, FISTA, and acceleration proofs.}
+
+\subsection{Step-size rules}
+
+Diminishing steps aim to make each step eventually safe while retaining enough total movement. Armijo backtracking chooses the first step length satisfying enough decrease:
+\[
+f(x_k+\alpha_k d_k)
+\le
+f(x_k)+\gamma\alpha_k\grad f(x_k)\T d_k.
+\]
+This replaces exact line search and still gives linear convergence under smooth strong convexity.
+
+\sourceref{\deck{OPT8}, slides 11--15.}
+
+\subsection{Newton methods}
+
+Newton's method starts from solving $g(x)=0$ by linearization:
+\[
+x_{\text{new}}=x-(Jg(x))^{-1}g(x).
+\]
+For unconstrained optimization, $g(x)=\grad f(x)$, giving
+\[
+x_{k+1}=x_k-\grad^2 f(x_k)^{-1}\grad f(x_k).
+\]
+
+\sourceref{\deck{OPT8}, slides 22--24.}
+
+Key facts:
+\begin{itemize}
+  \item For strongly convex functions, the Newton direction is a descent direction.
+  \item Pure Newton may fail globally or may not exist if the Hessian is singular.
+  \item With continuous Hessian and $x_k$ near $x^*$, Newton is superlinear.
+  \item With Lipschitz Hessian and strong convexity, Newton is locally quadratic:
+  \[
+  \|x_{k+1}-x^*\|
+  \le
+  \frac{L_2}{2m}\|x_k-x^*\|^2.
+  \]
+\end{itemize}
+
+\sourceref{\deck{OPT8}, slides 25--30.}
+
+\subsection{Safeguards and special cases}
+
+Cholesky factorization solves positive definite Newton systems efficiently:
+\[
+\grad^2 f(x_k)d=-\grad f(x_k),
+\qquad
+\grad^2 f(x_k)=LL\T.
+\]
+If Cholesky fails, modified Newton adds a positive diagonal correction:
+\[
+(\grad^2 f(x_k)+\Delta_k)d=-\grad f(x_k).
+\]
+Trust region methods instead solve
+\[
+\min_{\|d\|\le\delta}
+\grad f(x_k)\T d+\frac12 d\T\grad^2 f(x_k)d.
+\]
+
+\sourceref{\deck{OPT8}, slides 31--36.}
+
+For nonlinear least squares
+\[
+\min_x \frac12\sum_i f_i(x)^2,
+\]
+Gauss--Newton uses the $J\T J$ part of the Hessian. Levenberg--Marquardt adds damping:
+\[
+(J\T J+\lambda_k I)d=-J\T r.
+\]
+
+\sourceref{\deck{OPT8}, slides 37--39.}
+
+\examtag{Newton is likely to be tested as judgment/concept material: when the direction exists, when it is descent, why Hessian indefiniteness is dangerous, and why line search/trust region fixes it. The detailed local quadratic proof is lower priority.}
+
+\subsection{Slide-level map for \deck{OPT8}}
+
+\small
+\begin{longtable}{@{}L{0.15\textwidth}L{0.78\textwidth}@{}}
+\toprule
+Slide & Key point \\
+\midrule
+\endhead
+\slide{OPT8}{1} & Basic nonlinear programming methods. \\
+\slide{OPT8}{2} & Outline: first-order methods, then Newton methods. \\
+\slide{OPT8}{3} & Part I starts: gradient and subgradient methods. \\
+\slide{OPT8}{4} & Defines convergence measures and rate terminology. \\
+\slide{OPT8}{5} & Basic subgradient iteration $x_{k+1}=x_k-t_kd_k$. \\
+\slide{OPT8}{6} & Worst-case first-order bounds: nonsmooth $O(1/\sqrt{k})$, smooth accelerated scale $O(1/k^2)$. \\
+\slide{OPT8}{7} & Exact line search under strong convexity gives linear convergence. \\
+\slide{OPT8}{8} & Quadratic upper/lower bounds from Hessian bounds. \\
+\slide{OPT8}{9} & Gradient norm controls distance and function gap. \\
+\slide{OPT8}{10} & Combines descent and curvature to prove linear rate. \\
+\slide{OPT8}{11} & Diminishing step sizes and descent for sufficiently small steps. \\
+\slide{OPT8}{12} & Strong convexity gives multiplicative contraction with $\alpha_k$. \\
+\slide{OPT8}{13} & Suitable diminishing steps imply objective convergence and gradient convergence. \\
+\slide{OPT8}{14} & Armijo rule: sufficient decrease by backtracking. \\
+\slide{OPT8}{15} & Armijo still yields a linear rate under strong convexity/smoothness. \\
+\slide{OPT8}{16} & Without strong convexity, bounded level sets replace curvature lower bounds. \\
+\slide{OPT8}{17} & Recursion $e_{k+1}\le e_k-ce_k^2$ gives $O(1/k)$. \\
+\slide{OPT8}{18} & Hessian assumptions can be replaced by gradient monotonicity and Lipschitzness. \\
+\slide{OPT8}{19} & Integral gradient identity gives smoothness descent without second-order differentiability. \\
+\slide{OPT8}{20} & Strong gradient monotonicity plus smoothness gives linear convergence. \\
+\slide{OPT8}{21} & Part II starts: Newton methods. \\
+\slide{OPT8}{22} & Newton begins as linearization for scalar nonlinear equations. \\
+\slide{OPT8}{23} & Multidimensional Newton uses the Jacobian inverse. \\
+\slide{OPT8}{24} & Optimization Newton applies the method to $\grad f(x)=0$. \\
+\slide{OPT8}{25} & Newton direction may fail, but solves quadratics in one step. \\
+\slide{OPT8}{26} & Local convergence analysis starts from the integral Hessian identity. \\
+\slide{OPT8}{27} & Newton error depends on Hessian variation near $x^*$. \\
+\slide{OPT8}{28} & Continuous Hessian gives superlinear convergence. \\
+\slide{OPT8}{29} & Lipschitz Hessian gives quadratic convergence inside an attraction region. \\
+\slide{OPT8}{30} & Global convergence needs line search or safeguards. \\
+\slide{OPT8}{31} & Cholesky solves positive definite Newton systems. \\
+\slide{OPT8}{32} & Recursive Cholesky construction and pivots. \\
+\slide{OPT8}{33} & Negative pivot signals non-positive-definiteness. \\
+\slide{OPT8}{34} & Cholesky factorization plus triangular solves gives the Newton direction. \\
+\slide{OPT8}{35} & Modified Newton repairs indefinite Hessians with diagonal correction. \\
+\slide{OPT8}{36} & Trust region constrains the quadratic model to reliable steps. \\
+\slide{OPT8}{37} & Nonlinear least squares gradient/Hessian structure. \\
+\slide{OPT8}{38} & Gauss--Newton drops second-derivative residual terms. \\
+\slide{OPT8}{39} & Levenberg--Marquardt adds damping to Gauss--Newton. \\
+\slide{OPT8}{40} & Closing slide. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Primal-dual interior point methods}
+
+\subsection{Central path}
+
+For the LP pair
+\[
+\min c\T x\quad\text{s.t. }Ax=b,\ x\ge0,
+\]
+\[
+\max b\T y\quad\text{s.t. }A\T y+s=c,\ s\ge0,
+\]
+the log-barrier primal problem is
+\[
+\min c\T x-\mu\sum_i\ln x_i
+\quad\text{s.t. }Ax=b.
+\]
+Its KKT conditions imply
+\[
+A\T y+s=c,\qquad s_i=\frac{\mu}{x_i},\qquad x_i s_i=\mu.
+\]
+Thus the duality gap is
+\[
+x(\mu)\T s(\mu)=n\mu.
+\]
+
+\sourceref{\deck{OPT9}, slides 2--4.}
+
+As $\mu\downarrow0$, the central path approaches primal-dual optimal solutions and selects the analytic center of the optimal face. The limiting solution is strictly complementary: each component is positive either in $x$ or in $s$, but not both.
+
+\sourceref{\deck{OPT9}, slides 5--10.}
+
+\examtag{Central path properties are explicitly in range. Know: $x_i(\mu)s_i(\mu)=\mu$, the duality gap is $n\mu$, bounded central-path subsequences have optimal limits, and the limit is strictly complementary/analytic-center flavored.}
+
+\subsection{Newton system and scaling}
+
+Path-following chooses a smaller target product $w'=X's'$ and linearizes:
+\[
+A\Delta x=0,\qquad
+A\T\Delta y+\Delta s=0,\qquad
+S\Delta x+X\Delta s=w'-w.
+\]
+With
+\[
+D=(XS^{-1})^{1/2},\qquad V=(XS)^{1/2},
+\]
+the system becomes a projection decomposition:
+\[
+ADd_x=0,\qquad (AD)\T d_y+d_s=0,\qquad d_x+d_s=d.
+\]
+The solution is
+\[
+d_x=P_{AD}(d),\qquad d_s=(I-P_{AD})(d).
+\]
+
+\sourceref{\deck{OPT9}, slides 11--15.}
+
+\subsection{Neighborhoods and complexity}
+
+Central neighborhoods keep $x\circ s$ close to $\mu\1$. The target
+\[
+w'=\rho\mu\1
+\]
+balances progress and centering:
+\begin{itemize}
+  \item small $\rho$ gives aggressive progress;
+  \item $\rho$ close to $1$ emphasizes centering.
+\end{itemize}
+
+Long-step methods have $1-\rho=\Omega(1)$ and reach gap $\eps$ in
+\[
+O(n\log(1/\eps))
+\]
+iterations. Short-step and predictor-corrector methods reach gap $\eps$ in
+\[
+O(\sqrt n\log(1/\eps)).
+\]
+
+\sourceref{\deck{OPT9}, slides 16--27.}
+
+\examtag{Central path and IPM are in range, but not as proof questions. Be able to define the central path, list its properties, and form the path-following algorithm. Do not prioritize the long convergence proof.}
+
+\subsection{Slide-level map for \deck{OPT9}}
+
+\small
+\begin{longtable}{@{}L{0.15\textwidth}L{0.78\textwidth}@{}}
+\toprule
+Slide & Key point \\
+\midrule
+\endhead
+\slide{OPT9}{1} & Primal-dual interior point methods. \\
+\slide{OPT9}{2} & LP primal-dual pair and log-barrier primal problem. \\
+\slide{OPT9}{3} & Barrier KKT gives $x_i s_i=\mu$ and gap $n\mu$. \\
+\slide{OPT9}{4} & Defines primal and dual analytic central paths. \\
+\slide{OPT9}{5} & Central path cluster points are primal-dual optimal. \\
+\slide{OPT9}{6} & Limit partitions variables into primal-positive and dual-slack-positive sets. \\
+\slide{OPT9}{7} & Limit is analytic center of the optimal face. \\
+\slide{OPT9}{8} & Uses $x_B(\mu)^{-1}\in\Range(A_B\T)$ and feasibility limits. \\
+\slide{OPT9}{9} & Unique analytic-center limit and strict complementarity. \\
+\slide{OPT9}{10} & Interior decomposition theorem: unique interior $x,s$ for each $w=x\circ s>0$. \\
+\slide{OPT9}{11} & Path-following chooses a lower-complementarity target. \\
+\slide{OPT9}{12} & Linearized complementarity gives the primal-dual Newton system. \\
+\slide{OPT9}{13} & Scaling turns the Newton system into a projection problem. \\
+\slide{OPT9}{14} & Scaled LP pair is equivalent to the original pair. \\
+\slide{OPT9}{15} & Direction splits as projection and orthogonal complement. \\
+\slide{OPT9}{16} & Step length and central neighborhoods control approximation error. \\
+\slide{OPT9}{17} & Target $w'=\rho\mu\1$ sets the progress/centering tradeoff. \\
+\slide{OPT9}{18} & Bounds $d_x\circ d_s$, the ignored quadratic product term. \\
+\slide{OPT9}{19} & Bounds direction size using centrality and $1-\rho$. \\
+\slide{OPT9}{20} & Algorithm: compute direction, max central step, update. \\
+\slide{OPT9}{21} & Tracks $\mu(t)$ and $v(t)^2$ along the step. \\
+\slide{OPT9}{22} & Convergence proof controls linear progress versus quadratic error. \\
+\slide{OPT9}{23} & Long-step and short-step gap-reduction factors. \\
+\slide{OPT9}{24} & Explains long-step, short-step, affine scaling, and centering. \\
+\slide{OPT9}{25} & Predictor-corrector alternates centering and progress steps. \\
+\slide{OPT9}{26} & Predictor-corrector progress and long-step complexity. \\
+\slide{OPT9}{27} & Short-step and predictor-corrector complexity $O(\sqrt n\log(1/\eps))$. \\
+\slide{OPT9}{28} & Closing slide. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Convex gradient-type methods}
+
+\subsection{Model classes}
+
+\deck{OPT10} organizes convex optimization models as:
+\[
+\min f(x),\qquad
+\min_{x\in X} f(x),\qquad
+\min_{x\in X} f(x)+h(x),
+\]
+and linearly constrained/separable extensions:
+\[
+\min f(x)\quad\text{s.t. }Ax=b,\ x\in X,
+\]
+\[
+\min f(x)+g(y)\quad\text{s.t. }Ax+By=b,\ x\in X,\ y\in Y.
+\]
+
+\sourceref{\deck{OPT10}, slides 2--3.}
+
+\subsection{Conditional gradient}
+
+Conditional gradient, or Frank--Wolfe, avoids projection by solving a linear minimization oracle:
+\[
+y_{k+1}\in\argmin_{y\in X}\grad f(x_k)\T(y-x_k),
+\qquad
+x_{k+1}=x_k+t_k(y_{k+1}-x_k).
+\]
+With bounded $X$, Lipschitz gradient, and $t_k=2/k$, the objective gap is $O(1/k)$.
+
+\sourceref{\deck{OPT10}, slides 4--6.}
+
+\examtag{Use conditional gradient when projection onto $X$ is expensive but optimizing a linear function over $X$ is easy.}
+
+\subsection{Proximal point and projected gradient}
+
+The proximal viewpoint is:
+\[
+x_{k+1}
+\in
+\argmin_{x\in X}
+\left\{
+f_k(x)+\frac{1}{2t_k}\|x-x_k\|^2
+\right\}.
+\]
+The basic inequality telescopes and gives, for smooth convex $f$ with $t_k=1/L$,
+\[
+f(x_k)-f(x^*)\le \frac{L\|x_0-x^*\|^2}{2k}.
+\]
+
+\sourceref{\deck{OPT10}, slides 7--10.}
+
+Projected gradient is the special case
+\[
+x_{k+1}=\proj_X(x_k-t_k\grad f(x_k)),
+\]
+because projection solves
+\[
+\argmin_{x\in X}
+\left\{
+d_k\T(x-x_k)+\frac{1}{2t_k}\|x-x_k\|^2
+\right\}.
+\]
+
+\sourceref{\deck{OPT10}, slides 11--12.}
+
+\subsection{ISTA and shrinkage}
+
+For composite convex objectives $F=f+h$, where $f$ is smooth and $h$ is simple but possibly nonsmooth,
+\[
+x_{k+1}
+\in
+\argmin_{x\in X}
+\left\{
+\grad f(x_k)\T(x-x_k)
++\frac{L}{2}\|x-x_k\|^2+h(x)
+\right\}.
+\]
+Then
+\[
+F(x_k)-F(x^*)\le \frac{L\|x_0-x^*\|^2}{2k}.
+\]
+
+For LASSO,
+\[
+\min_x \frac12\|Ax-b\|^2+\gamma\|x\|_1,
+\]
+the proximal step is soft thresholding:
+\[
+T_\alpha(v)_i=(|v_i|-\alpha)_+\operatorname{sign}(v_i).
+\]
+
+\sourceref{\deck{OPT10}, slides 13--16.}
+
+\examtag{ISTA is the unaccelerated baseline for FISTA. Know the proximal-gradient subproblem first; FISTA changes the linearization point from $x_k$ to an extrapolated $y_k$.}
+
+\subsection{Mirror descent}
+
+Mirror descent replaces Euclidean distance by Bregman distance:
+\[
+B(y,x)=\Phi(y)-\Phi(x)-\grad\Phi(x)\T(y-x),
+\]
+where $\Phi$ is strongly convex. The update is
+\[
+x_{k+1}
+\in
+\argmin_{x\in X}
+\left\{
+d_k\T(x-x_k)+\frac1{t_k}B(x,x_k)
+\right\}.
+\]
+For nonsmooth Lipschitz convex $f$, this gives an $O(1/\sqrt{k})$ bound. If $\grad f$ is Lipschitz, the smooth analysis gives an $O(1/k)$ bound.
+
+The mirror-coordinate interpretation is
+\[
+\grad\Phi(x_{k+1})
+=
+\grad\Phi(x_k)-t_k\grad f(x_k).
+\]
+If $\Phi(x)=\frac12\|x\|^2$, mirror descent reduces to ordinary Euclidean gradient descent.
+
+\sourceref{\deck{OPT10}, slides 17--24.}
+
+\pattern{Recognize the common form: local first-order model plus a distance term. Euclidean distance gives projected/proximal gradient; Bregman distance gives mirror descent.}
+
+\subsection{Slide-level map for \deck{OPT10}}
+
+\small
+\begin{longtable}{@{}L{0.15\textwidth}L{0.78\textwidth}@{}}
+\toprule
+Slide & Key point \\
+\midrule
+\endhead
+\slide{OPT10}{1} & Convex optimization gradient-type methods. \\
+\slide{OPT10}{2} & Models M1--M3: unconstrained, constrained, composite convex optimization. \\
+\slide{OPT10}{3} & Models M4--M5: linearly constrained and separable coupled convex optimization. \\
+\slide{OPT10}{4} & Conditional gradient and $O(1/k)$ rate under smoothness/boundedness. \\
+\slide{OPT10}{5} & Smoothness descent plus linear oracle comparison to $x^*$. \\
+\slide{OPT10}{6} & Recursion proves conditional-gradient $O(1/k)$. \\
+\slide{OPT10}{7} & Proximal point method: local approximation plus quadratic stabilization. \\
+\slide{OPT10}{8} & Basic proximal inequality that telescopes. \\
+\slide{OPT10}{9} & Linearized smooth model with $t=1/L$ fits the proximal framework. \\
+\slide{OPT10}{10} & Proximal analysis gives $O(1/k)$ for smooth convex minimization. \\
+\slide{OPT10}{11} & Projected gradient step $x_{k+1}=\proj_X(x_k-t_k\grad f(x_k))$. \\
+\slide{OPT10}{12} & Projection is a proximal minimization. \\
+\slide{OPT10}{13} & ISTA/proximal gradient handles $f+h$ with nonsmooth simple $h$. \\
+\slide{OPT10}{14} & ISTA proof uses subgradient optimality of the proximal subproblem. \\
+\slide{OPT10}{15} & Telescoping gives $F(x_k)-F(x^*)=O(1/k)$. \\
+\slide{OPT10}{16} & LASSO proximal step is shrinkage/soft-thresholding. \\
+\slide{OPT10}{17} & Mirror descent replaces Euclidean distance by Bregman distance. \\
+\slide{OPT10}{18} & Bregman three-point identity replaces Euclidean distance identity. \\
+\slide{OPT10}{19} & Lipschitz nonsmooth mirror descent gives $O(1/\sqrt{k})$. \\
+\slide{OPT10}{20} & Smoothness improves the mirror-descent analysis. \\
+\slide{OPT10}{21} & Smooth mirror descent yields an $O(1/k)$ type bound. \\
+\slide{OPT10}{22} & Mirror map $x\mapsto\grad\Phi(x)$ defines the mirror world. \\
+\slide{OPT10}{23} & Conjugate form of the mirror update. \\
+\slide{OPT10}{24} & In mirror coordinates, the step is ordinary gradient descent. \\
+\slide{OPT10}{25} & Closing slide. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Acceleration and multiplier methods}
+
+\subsection{Why acceleration appears}
+
+Before acceleration, the basic rate picture is:
+\[
+\text{nonsmooth Lipschitz convex: }O(1/\sqrt{k}),
+\qquad
+\text{smooth convex gradient/proximal gradient: }O(1/k).
+\]
+For smooth convex problems, the known first-order lower-bound scale is $O(1/k^2)$, so the natural question is whether this faster rate is achievable. Nesterov acceleration answers yes.
+
+\sourceref{\deck{OPT11}, slide 2.}
+
+\subsection{Nesterov accelerated gradient}
+
+For the constrained smooth model, the accelerated step linearizes at an extrapolated point $y_k$, not at the last point $x_k$:
+\[
+x_k
+\in
+\argmin_{x\in X}
+\left\{
+f(y_k)+\grad f(y_k)\T(x-y_k)+\frac{L}{2}\|x-y_k\|^2
+\right\},
+\]
+\[
+y_{k+1}
+=
+x_k+\frac{t_k-1}{t_{k+1}}(x_k-x_{k-1}).
+\]
+The scalar sequence satisfies
+\[
+t_1=1,\qquad
+t_{k+1}^2-t_{k+1}=t_k^2,
+\qquad
+t_k\ge \frac{k+1}{2}.
+\]
+
+\sourceref{\deck{OPT11}, slide 3.}
+
+The convergence result is
+\[
+f(x_k)-f(x^*)
+\le
+\frac{4(f(x_1)-f(x^*))+2L\|x_1-x^*\|^2}{(k+1)^2}.
+\]
+
+\subsection{Acceleration proof template}
+
+The proof is worth knowing because the exam range explicitly emphasizes acceleration proofs.
+
+At iteration $\ell$, the proximal/gradient subproblem gives
+\[
+[\grad f(y_{\ell+1})+L(x_{\ell+1}-y_{\ell+1})]\T(x-x_{\ell+1})\ge0
+\qquad \forall x\in X.
+\]
+The Lipschitz-gradient upper bound plus convexity gives the one-step estimate
+\[
+f(x_{\ell+1})
+\le
+f(x)
++L(x_{\ell+1}-y_{\ell+1})\T(x-x_{\ell+1})
++\frac{L}{2}\|x_{\ell+1}-y_{\ell+1}\|^2.
+\]
+Then take this estimate twice:
+\[
+x=x^*,
+\qquad
+x=x_\ell,
+\]
+multiply by
+\[
+\frac1{t_{\ell+1}},
+\qquad
+1-\frac1{t_{\ell+1}},
+\]
+and add. The left side becomes a weighted objective-gap expression. The right side is converted by the identity
+\[
+(w_1-w_2)\T(w_3-w_1)
+=
+\frac12\bigl(\|w_2-w_3\|^2-\|w_1-w_2\|^2-\|w_1-w_3\|^2\bigr).
+\]
+The key algebraic miracle is the extrapolation relation
+\[
+t_{\ell+1}y_{\ell+1}-(t_{\ell+1}-1)x_\ell
+=
+t_\ell x_\ell-(t_\ell-1)x_{\ell-1},
+\]
+together with
+\[
+t_{\ell+1}(t_{\ell+1}-1)=t_\ell^2.
+\]
+This produces the telescoping potential:
+\[
+\begin{aligned}
+&t_{\ell+1}^2(f(x_{\ell+1})-f(x^*))
+-t_\ell^2(f(x_\ell)-f(x^*))\\
+&\qquad\le
+\frac{L}{2}
+\left(
+\|t_\ell x_\ell-(t_\ell-1)x_{\ell-1}-x^*\|^2
+-
+\|t_{\ell+1}x_{\ell+1}-(t_{\ell+1}-1)x_\ell-x^*\|^2
+\right).
+\end{aligned}
+\]
+Summing gives $O(1/t_k^2)=O(1/k^2)$.
+
+\sourceref{\deck{OPT11}, slides 4--7.}
+
+\examtag{For acceleration proofs, memorize the proof skeleton more than the cosmetic indexing: optimality condition, smoothness/convexity estimate, weighted combination, distance identity, $t_{k+1}^2-t_{k+1}=t_k^2$, telescoping potential.}
+
+\subsection{FISTA}
+
+FISTA is the accelerated version of ISTA/proximal gradient for
+\[
+\min_{x\in X} f(x)+h(x),
+\]
+where $f$ is smooth convex and $h$ is simple convex, possibly nonsmooth:
+\[
+x_k
+\in
+\argmin_{x\in X}
+\left\{
+f(y_k)+\grad f(y_k)\T(x-y_k)+\frac{L}{2}\|x-y_k\|^2+h(x)
+\right\},
+\]
+\[
+y_{k+1}=x_k+\frac{t_k-1}{t_{k+1}}(x_k-x_{k-1}).
+\]
+The $t_k$ sequence is the same as Nesterov acceleration. The rate is
+\[
+[f(x_k)+h(x_k)]-[f(x^*)+h(x^*)]
+\le
+\frac{
+4([f(x_1)+h(x_1)]-[f(x^*)+h(x^*)])
++2L\|x_1-x^*\|^2
+}{(k+1)^2}.
+\]
+
+\sourceref{\deck{OPT11}, slides 8--9.}
+
+\subsection{FISTA proof focus}
+
+FISTA proof is explicitly high priority. The only new ingredient relative to Nesterov is the nonsmooth term $h$. The key one-step inequality becomes
+\[
+f(x_{\ell+1})+h(x_{\ell+1})
+\le
+f(x)+h(x)
++L(x_{\ell+1}-y_{\ell+1})\T(x-x_{\ell+1})
++\frac{L}{2}\|x_{\ell+1}-y_{\ell+1}\|^2.
+\]
+This is the ISTA/proximal-gradient inequality, but evaluated at $y_{\ell+1}$ instead of $x_\ell$. Once this inequality is established, the rest of the proof is identical to Nesterov:
+\begin{enumerate}
+  \item plug in $x=x^*$ and $x=x_\ell$;
+  \item combine the two inequalities with weights $1/t_{\ell+1}$ and $1-1/t_{\ell+1}$;
+  \item use the squared-distance identity;
+  \item use $t_{\ell+1}(t_{\ell+1}-1)=t_\ell^2$;
+  \item telescope the potential.
+\end{enumerate}
+The final result is the $O(1/k^2)$ bound for $F(x)=f(x)+h(x)$.
+
+\examtag{FISTA proof: first prove the composite one-step inequality using proximal optimality and convexity of $h$; after that, reuse the Nesterov telescoping potential. This is the proof to prioritize.}
+
+\subsection{Method of multipliers}
+
+For the linearly constrained convex model
+\[
+\min f(x)
+\quad\text{s.t.}\quad
+x\in X,\quad Ax=b,
+\]
+the augmented Lagrangian in \deck{OPT11} is
+\[
+L_\gamma(x;\lambda)
+=
+f(x)-\lambda\T(Ax-b)+\frac{\gamma}{2}\|Ax-b\|^2.
+\]
+The method of multipliers is
+\[
+x_{k+1}\in\argmin_{x\in X}L_\gamma(x;\lambda_k),
+\qquad
+\lambda_{k+1}=\lambda_k-\gamma(Ax_{k+1}-b).
+\]
+
+\sourceref{\deck{OPT11}, slide 10.}
+
+The theorem uses the ergodic average
+\[
+\bar x_k=\frac1k\sum_{\ell=1}^k x_\ell.
+\]
+For any fixed $\rho>0$,
+\[
+f(\bar x_k)-f(x^*)+\rho\|A\bar x_k-b\|
+\le
+\frac{\rho^2+\|\lambda_0\|^2}{\gamma k}.
+\]
+With a subgradient argument for the value function
+\[
+v(z)=\min\{f(x):x\in X,\ Ax-b=z\},
+\]
+this gives
+\[
+\|A\bar x_k-b\|=O(1/k),
+\qquad
+f(\bar x_k)-f(x^*)=O(1/k).
+\]
+
+\sourceref{\deck{OPT11}, slides 11--14.}
+
+\subsection{Multiplier-method proof template}
+
+At iteration $\ell$, the subproblem optimality condition is
+\[
+[\grad f(x_{\ell+1})-A\T\lambda_\ell+\gamma A\T(Ax_{\ell+1}-b)]\T(x-x_{\ell+1})\ge0.
+\]
+Use the multiplier update
+\[
+\lambda_{\ell+1}
+=
+\lambda_\ell-\gamma(Ax_{\ell+1}-b)
+\]
+to rewrite the stationarity term using $\lambda_{\ell+1}$. Taking $x=x^*$ and inserting any fixed $\lambda$ gives
+\[
+f(x_{\ell+1})-f(x^*)-\lambda\T(Ax_{\ell+1}-b)
+\le
+\frac1\gamma(\lambda_{\ell+1}-\lambda)\T(\lambda_\ell-\lambda_{\ell+1}).
+\]
+Then apply the distance identity
+\[
+2(a-b)\T(c-a)=\|c-b\|^2-\|c-a\|^2-\|a-b\|^2
+\]
+to get
+\[
+f(x_{\ell+1})-f(x^*)-\lambda\T(Ax_{\ell+1}-b)
+\le
+\frac{1}{2\gamma}
+\left(
+\|\lambda-\lambda_\ell\|^2-\|\lambda-\lambda_{\ell+1}\|^2
+\right).
+\]
+Summing over $\ell$ telescopes the dual-distance terms. Convexity moves from the average of function values to $f(\bar x_k)$.
+
+\examtag{Multiplier-method proofs look like proximal-gradient proofs with $\lambda$ replacing $x$: write optimality, substitute the dual update, convert an inner product into squared-distance decrease, sum.}
+
+\subsection{ADMM}
+
+ADMM solves the separable linearly constrained model
+\[
+\min f(x)+g(y)
+\quad\text{s.t.}\quad
+x\in X,\ y\in Y,\ Ax+By=b.
+\]
+The augmented Lagrangian is
+\[
+L_\gamma(x,y;\lambda)
+=
+f(x)+g(y)-\lambda\T(Ax+By-b)
++\frac{\gamma}{2}\|Ax+By-b\|^2.
+\]
+ADMM alternates the primal minimizations:
+\[
+x_{k+1}\in\argmin_{x\in X}L_\gamma(x,y_k;\lambda_k),
+\]
+\[
+y_{k+1}\in\argmin_{y\in Y}L_\gamma(x_{k+1},y;\lambda_k),
+\]
+\[
+\lambda_{k+1}=\lambda_k-\gamma(Ax_{k+1}+By_{k+1}-b).
+\]
+
+\sourceref{\deck{OPT11}, slide 15.}
+
+With ergodic averages
+\[
+\bar x_k=\frac1k\sum_{\ell=1}^k x_\ell,
+\qquad
+\bar y_k=\frac1k\sum_{\ell=1}^k y_\ell,
+\]
+the key estimate is: for any fixed $\lambda\in\R^m$,
+\[
+\begin{aligned}
+&[f(\bar x_k)+g(\bar y_k)]-[f(x^*)+g(y^*)]
+-\lambda\T(A\bar x_k+B\bar y_k-b)\\
+&\qquad\le
+\frac{\|\lambda-\lambda_0\|^2/\gamma+\gamma\|Ax^*+By_0-b\|^2}{2k}.
+\end{aligned}
+\]
+Choosing $\lambda$ opposite to the residual direction gives
+\[
+|f(\bar x_k)+g(\bar y_k)-f(x^*)-g(y^*)|=O(1/k),
+\]
+\[
+\|A\bar x_k+B\bar y_k-b\|=O(1/k).
+\]
+
+\sourceref{\deck{OPT11}, slides 16--21.}
+
+\subsection{ADMM proof template}
+
+The proof has the same bones as the multiplier method, plus one extra telescoping primal residual.
+
+The optimality conditions give, schematically,
+\[
+(x-x_{\ell+1})\T[\grad f(x_{\ell+1})-A\T\lambda_{\ell+1}+\gamma A\T B(y_\ell-y_{\ell+1})]\ge0,
+\]
+\[
+(y-y_{\ell+1})\T[\grad g(y_{\ell+1})-B\T\lambda_{\ell+1}]\ge0.
+\]
+Use convexity of $f$ and $g$ to compare $(x_{\ell+1},y_{\ell+1})$ with $(x^*,y^*)$. Then use the multiplier update to rewrite the feasibility residual:
+\[
+\lambda_{\ell+1}-\lambda_\ell=-\gamma(Ax_{\ell+1}+By_{\ell+1}-b).
+\]
+Two telescoping identities appear:
+\[
+\frac1\gamma(\lambda-\lambda_{\ell+1})\T(\lambda_{\ell+1}-\lambda_\ell)
+\rightsquigarrow
+\|\lambda-\lambda_\ell\|^2-\|\lambda-\lambda_{\ell+1}\|^2,
+\]
+and
+\[
+\gamma(Ax^*-b-Ax_{\ell+1}+b)\T(-By_{\ell+1}+By_\ell)
+\rightsquigarrow
+\|Ax^*+By_\ell-b\|^2-\|Ax^*+By_{\ell+1}-b\|^2.
+\]
+After summing, convexity gives the ergodic-average result.
+
+\examtag{ADMM is explicitly in range. Know the three update lines, the residual $Ax+By-b$, and the proof rhythm: optimality conditions for $x,y$, convexity, multiplier update, two telescoping squared norms, ergodic averaging.}
+
+\subsection{Slide-level map for \deck{OPT11}}
+
+\small
+\begin{longtable}{@{}L{0.15\textwidth}L{0.78\textwidth}@{}}
+\toprule
+Slide & Key point \\
+\midrule
+\endhead
+\slide{OPT11}{1} & Acceleration and multiplier methods. \\
+\slide{OPT11}{2} & Motivates acceleration: smooth convex $O(1/k)$ can be improved to optimal $O(1/k^2)$. \\
+\slide{OPT11}{3} & Nesterov algorithm: linearize at extrapolated $y_k$ and use the $t_k$ recursion. \\
+\slide{OPT11}{4} & Starts proof from subproblem optimality and Lipschitz-gradient upper bound. \\
+\slide{OPT11}{5} & Takes estimates at $x^*$ and $x_\ell$, then combines them with $1/t_{\ell+1}$ weights. \\
+\slide{OPT11}{6} & Uses squared-distance identity to form a potential difference. \\
+\slide{OPT11}{7} & Telescoping potential proves Nesterov $O(1/k^2)$. \\
+\slide{OPT11}{8} & FISTA: accelerated proximal gradient for $f+h$. \\
+\slide{OPT11}{9} & FISTA proof follows the same acceleration template and gives $O(1/k^2)$. \\
+\slide{OPT11}{10} & Method of multipliers for $Ax=b$: augmented Lagrangian minimization plus dual update. \\
+\slide{OPT11}{11} & Multiplier proof starts from subproblem optimality and introduces a fixed test multiplier $\lambda$. \\
+\slide{OPT11}{12} & Dual-distance identity telescopes and gives an ergodic objective-plus-residual bound. \\
+\slide{OPT11}{13} & Value-function subgradient lower bound helps isolate feasibility violation. \\
+\slide{OPT11}{14} & Method of multipliers gives $O(1/k)$ objective error and feasibility violation. \\
+\slide{OPT11}{15} & ADMM: alternating $x$ and $y$ minimizations plus multiplier update for $Ax+By=b$. \\
+\slide{OPT11}{16} & ADMM theorem states the ergodic objective-plus-residual estimate. \\
+\slide{OPT11}{17} & ADMM proof starts from $x$ and $y$ optimality conditions. \\
+\slide{OPT11}{18} & Uses multiplier update and a four-point identity for the primal residual term. \\
+\slide{OPT11}{19} & Dual and primal residual squared norms telescope. \\
+\slide{OPT11}{20} & Summing and convexity give the ADMM ergodic bound. \\
+\slide{OPT11}{21} & Choosing $\lambda$ against the residual gives $O(1/k)$ objective error and feasibility violation. \\
+\slide{OPT11}{22} & Closing slide. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Cross-part synthesis}
+
+\subsection{The recurring pattern}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}L{0.24\textwidth}YY@{}}
+\toprule
+Concept & Where it appears & Why it matters \\
+\midrule
+Integer programming & \deck{OPT6}, slides 4--26 & Basic IP definitions, LP relaxation, cutting planes, and branch-and-bound. \\
+Tangent cone & \deck{OPT7}, slides 6--11 & Converts constraints into feasible-direction conditions. \\
+KKT multipliers & \deck{OPT7}, slides 4--17; \deck{OPT9}, slides 2--3 & Algebraic form of constrained optimality; top-priority skill is writing and using the KKT system. \\
+Projection & \deck{OPT7}, slides 17--20; \deck{OPT10}, slides 11--12 & Enforces constraints after local movement. \\
+Smoothness inequality & \deck{OPT8}, slides 8--10; \deck{OPT10}, slides 5--6 & Converts local linear models into guaranteed descent. \\
+Strong convexity & \deck{OPT8}, slides 7--20 & Converts descent into linear convergence. \\
+Newton linearization & \deck{OPT8}, slides 22--30; \deck{OPT9}, slides 11--15 & Solves nonlinear optimality equations by linear systems. \\
+Central path & \deck{OPT9}, slides 3--10 & Smoothly approaches complementarity by $x_i s_i=\mu$. \\
+Bregman geometry & \deck{OPT10}, slides 17--24 & Generalizes proximal steps beyond Euclidean distance. \\
+Acceleration potential & \deck{OPT11}, slides 3--9 & Adds extrapolation and a $t_k^2$-weighted energy to improve $O(1/k)$ to $O(1/k^2)$. \\
+Augmented Lagrangian residual & \deck{OPT11}, slides 10--21 & Turns feasibility residuals into multiplier updates and telescoping dual-distance bounds. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Algorithm comparison}
+
+\small
+\begin{longtable}{@{}L{0.20\textwidth}L{0.29\textwidth}L{0.20\textwidth}L{0.23\textwidth}@{}}
+\toprule
+Method & Core step & Typical guarantee & Use when \\
+\midrule
+\endhead
+Gradient descent & $x_{k+1}=x_k-t_k\grad f(x_k)$ & Linear if strongly convex and smooth; $O(1/k)$ if smooth convex & Smooth unconstrained problem. \\
+Subgradient & $x_{k+1}=x_k-t_kd_k$ & $O(1/\sqrt{k})$ worst-case scale & Nonsmooth convex problem. \\
+Newton & Solve $\grad^2 f(x_k)d=-\grad f(x_k)$ & Local superlinear/quadratic & Hessian systems are affordable and reliable. \\
+Modified Newton / trust region & Safeguarded second-order step & Global convergence plus fast local behavior under assumptions & Hessian may be indefinite or pure Newton is unstable. \\
+Interior point & Newton step on $Ax=b$, $A\T y+s=c$, $Xs=\mu\1$ & Polynomial complexity & LP/conic-style primal-dual structure. \\
+Conditional gradient & Linear minimization over $X$ & $O(1/k)$ & Projection is expensive but linear optimization over $X$ is easy. \\
+Projected gradient & Gradient step followed by $\proj_X$ & $O(1/k)$ smooth convex & Projection onto $X$ is easy. \\
+ISTA & Gradient on $f$, proximal step on $h$ & $O(1/k)$ & Composite objective with simple nonsmooth term. \\
+Nesterov acceleration & Gradient/proximal step at extrapolated $y_k$ & $O(1/k^2)$ smooth convex & Need the optimal first-order rate for smooth convex objectives. \\
+FISTA & Proximal-gradient step for $f+h$ at extrapolated $y_k$ & $O(1/k^2)$ & Composite objective where ISTA applies; proof is top priority. \\
+Mirror descent & Gradient step in mirror coordinates & $O(1/\sqrt{k})$ nonsmooth; $O(1/k)$ smooth variant & Euclidean geometry is not well matched to $X$. \\
+Method of multipliers & Minimize augmented Lagrangian, update $\lambda$ by residual & Ergodic $O(1/k)$ objective and feasibility residual & Single linearly constrained convex block. \\
+ADMM & Alternating augmented-Lagrangian minimization in $x,y$, then multiplier update & Ergodic $O(1/k)$ objective and feasibility residual & Separable objective with coupling constraint $Ax+By=b$. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{High-value review checklist}
+
+If time is short, make sure you can do the following without notes:
+\begin{enumerate}
+  \item State the basic IP/MIP/BIP definitions, explain LP relaxation, and describe cutting planes and branch-and-bound at a high level.
+  \item State unconstrained first-order and second-order necessary/sufficient conditions.
+  \item Explain the tangent-cone optimality condition and the variational inequality form.
+  \item State LICQ and explain why it is needed before KKT.
+  \item Write the full KKT system for equality and inequality constrained nonlinear programs.
+  \item Write the Lagrangian function with correct multiplier signs.
+  \item Prove simple KKT/projection properties using first-order optimality and convexity.
+  \item Build the Lagrangian dual and interpret weak/strong duality.
+  \item Derive projection optimality conditions for $\R^n_+$, affine spaces, and general convex sets.
+  \item Reproduce the key subgradient convergence proof steps: subgradient inequality, distance expansion, combine, telescope.
+  \item Prove the basic smoothness descent inequality and use it in gradient-method analysis.
+  \item Distinguish linear, sublinear, superlinear, and quadratic convergence.
+  \item For Newton, know the basic concepts and judgment points: existence, descent, Hessian indefiniteness, and safeguards.
+  \item Derive the central-path relation $x_i s_i=\mu$ and the gap $x\T s=n\mu$.
+  \item Explain central path properties and form the IPM/path-following algorithm; do not prioritize the proof.
+  \item Match conditional gradient, projected gradient, ISTA, and mirror descent to the structure they exploit.
+  \item Form Nesterov acceleration: the extrapolated $y_k$, the proximal/gradient step, and the $t_{k+1}^2-t_{k+1}=t_k^2$ recursion.
+  \item Reproduce the acceleration proof skeleton: weighted one-step inequalities plus telescoping potential.
+  \item Form FISTA and reproduce the proof: composite one-step inequality plus Nesterov telescoping.
+  \item Form the method of multipliers and prove the $O(1/k)$ ergodic bound by telescoping $\|\lambda-\lambda_k\|^2$.
+  \item Form ADMM and explain the proof skeleton: two primal optimality conditions, multiplier update, primal/dual squared-norm telescoping, ergodic averaging.
+\end{enumerate}
+
+\section{Slide-to-concept index}
+
+\small
+\begin{longtable}{@{}L{0.18\textwidth}L{0.24\textwidth}L{0.50\textwidth}@{}}
+\toprule
+Source & Main concept & What to remember \\
+\midrule
+\endhead
+\deck{OPT6}, 4--11 & IP definitions and modeling & Know IP/MIP/BIP, knapsack/TSP variables, and why binary variables encode decisions. \\
+\deck{OPT6}, 13--15 & LP relaxation & Relaxing integrality gives bounds; integer LP optimum solves the IP; total unimodularity is the special easy case. \\
+\deck{OPT6}, 17--26 & Exact IP methods & Cutting planes add valid inequalities; branch-and-bound searches while pruning by infeasibility or bounds. \\
+\deck{OPT7}, 4--5 & Smooth/convex optimality & Taylor expansion gives local tests; convexity makes first-order global. \\
+\deck{OPT7}, 6--8 & Feasible directions & Constraints replace $\grad f=0$ by nonnegative directional derivative over $T_X(x^*)$. \\
+\deck{OPT7}, 9--12 & LICQ and KKT & Constraint qualification turns geometry into stationarity plus complementary slackness; be able to write KKT. \\
+\deck{OPT7}, 17 & Projection example & Important example: KKT for projection onto $\R^n_+$ gives $x=[v]_+$. \\
+\deck{OPT7}, 14--16 & Duality & Multipliers become dual variables; complementarity is the primal-dual meeting condition. \\
+\deck{OPT7}, 17--24 & Projection/AL & Projection and augmented Lagrangian are algorithmic consequences of optimality conditions. \\
+\deck{OPT8}, 4--20 & Subgradient/first-order algorithms & Know the convergence proof skeleton, especially the subgradient distance-telescoping argument; smooth descent comes from Lipschitz gradients. \\
+\deck{OPT8}, 22--39 & Newton algorithms & Basic concepts only: Newton solves linearized stationarity; safeguards make it globally usable. \\
+\deck{OPT9}, 2--10 & Central path & Know definition and properties: $x_i s_i=\mu$, gap $n\mu$, optimal limits. \\
+\deck{OPT9}, 11--27 & Path following & Know the algorithm formation; proof is not the priority. \\
+\deck{OPT10}, 2--6 & Conditional gradient & Use a linear oracle instead of projection. \\
+\deck{OPT10}, 7--12 & Proximal/projected gradient & Local model plus quadratic regularization gives $O(1/k)$ and handles constraints. \\
+\deck{OPT10}, 13--16 & ISTA & Composite smooth plus simple nonsmooth objectives use proximal operators. \\
+\deck{OPT10}, 17--24 & Mirror descent & Replace Euclidean distance by Bregman geometry; gradient descent happens in mirror coordinates. \\
+\deck{OPT11}, 2--7 & Nesterov acceleration & Extrapolate before linearization and telescope a $t_k^2$-weighted potential for $O(1/k^2)$. \\
+\deck{OPT11}, 8--9 & FISTA & Top proof priority: composite one-step inequality plus Nesterov telescoping. \\
+\deck{OPT11}, 10--14 & Method of multipliers & Augmented Lagrangian minimization plus multiplier update gives ergodic $O(1/k)$ objective/residual bounds. \\
+\deck{OPT11}, 15--21 & ADMM & Alternating minimization preserves separability while using the same multiplier-method telescoping rhythm. \\
+\bottomrule
+\end{longtable}
+\normalsize
